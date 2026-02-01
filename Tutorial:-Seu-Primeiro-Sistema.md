@@ -9,8 +9,6 @@ O motor garante matematicamente que regras de maior saliência sejam disparadas 
 
 ---
 
-### Página 4: Tutorial: Seu Primeiro Sistema
-*Nome da página no GitHub:* `Tutorial:-Seu-Primeiro-Sistema`
 
 ```markdown
 # Tutorial: Monitoramento Renal Simplificado
