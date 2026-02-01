@@ -27,3 +27,11 @@ source .venv/bin/activate
 
 # 4. Instale em modo editável
 pip install -e .
+
+# Verificando a Instalação
+Para testar se tudo está correto, abra o terminal Python e digite:
+
+Python
+import ikin_expert
+print(ikin_expert.__version__)
+# Deve retornar '0.1.0'
