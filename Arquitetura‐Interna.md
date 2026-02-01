@@ -1,13 +1,3 @@
-Ao rodar, note que o sistema identifica a regra correta baseada no valor numérico:
-
-Plaintext
---- Iniciando Análise ---
-🚨 [EMERGÊNCIA] Sr. João: Potássio 6.5 (Risco Cardíaco!)
-✅ [OK] Dona Maria: Níveis normais.
-
----
-
-
 ```markdown
 # Arquitetura Científica: O Algoritmo Rete
 
