@@ -7,9 +7,6 @@ print(ikin_expert.__version__)
 
 ---
 
-### Página 3: Conceitos Fundamentais
-*Nome da página no GitHub:* `Conceitos-Fundamentais`
-
 ```markdown
 # Conceitos Fundamentais da IA Simbólica
 
