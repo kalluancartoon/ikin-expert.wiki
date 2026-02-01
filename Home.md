@@ -6,11 +6,11 @@ Este projeto nasce da necessidade de modernizar a IA Simbólica no Brasil, aplic
 
 ## 📚 Índice da Documentação
 
-1.  **[Instalação e Configuração](Instalação-e-Configuração)**: Como preparar o ambiente.
-2.  **[Conceitos Fundamentais](Conceitos-Fundamentais)**: Entenda Fatos, Regras, Padrões e Saliência.
-3.  **[Tutorial: Seu Primeiro Sistema](Tutorial:-Seu-Primeiro-Sistema)**: Criando um diagnosticador renal passo a passo.
-4.  **[Arquitetura Interna (Rete)](Arquitetura-Interna)**: Explicação científica do funcionamento da engine.
-5.  **[Referência da API](Referência-da-API)**: Detalhes técnicos das classes.
+1.  **[[Instalação e Configuração]]**: Como preparar o ambiente.
+2.  **[[Conceitos Fundamentais]]**: Entenda Fatos, Regras, Padrões e Saliência.
+3.  **[[Tutorial: Seu Primeiro Sistema]]**: Criando um diagnosticador renal passo a passo.
+4.  **[[Arquitetura Interna]]**: Explicação científica do funcionamento da engine.
+5.  **[[Referência da API]]**: Detalhes técnicos das classes.
 
 ## 🌟 Por que Ikin-Expert?
 
