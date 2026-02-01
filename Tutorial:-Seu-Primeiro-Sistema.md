@@ -1,15 +1,3 @@
-Em sistemas críticos (como o SUS), algumas regras são mais importantes que outras. A Saliência define a ordem de execução.
-
-salience=100: Alta prioridade (Emergência).
-
-salience=0: Baixa prioridade (Rotina).
-
-O motor garante matematicamente que regras de maior saliência sejam disparadas primeiro.
-
-
----
-
-
 ```markdown
 # Tutorial: Monitoramento Renal Simplificado
 
@@ -54,3 +42,14 @@ engine.declare(ExameSangue(paciente="Sr. João", potassio=6.5))
 engine.declare(ExameSangue(paciente="Dona Maria", potassio=4.2))
 
 engine.run()
+
+## Passo 2: O Resultado
+
+Ao rodar, note que o sistema identifica a regra correta baseada no valor numérico:
+
+Plaintext
+--- Iniciando Análise ---
+🚨 [EMERGÊNCIA] Sr. João: Potássio 6.5 (Risco Cardíaco!)
+✅ [OK] Dona Maria: Níveis normais.
+
+---
