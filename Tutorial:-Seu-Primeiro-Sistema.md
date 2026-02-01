@@ -51,5 +51,3 @@ Plaintext
 --- Iniciando Análise ---
 🚨 [EMERGÊNCIA] Sr. João: Potássio 6.5 (Risco Cardíaco!)
 ✅ [OK] Dona Maria: Níveis normais.
-
----
