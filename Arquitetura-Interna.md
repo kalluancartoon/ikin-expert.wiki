@@ -1,20 +1,26 @@
 ```markdown
-# Arquitetura Científica: O Algoritmo Rete
+# Arquitetura Científica: Alpha, Beta e Hash Joins
 
-O diferencial do Ikin-Expert é sua implementação otimizada para performance. Diferente de sistemas baseados em busca linear (`for rule in rules`), utilizamos uma variação moderna do **Algoritmo Rete**.
+A v2.0 do Ikin-Expert implementa o **Algoritmo Rete** completo. Abaixo explicamos o fluxo de dados.
 
-## Fluxo de Processamento
+## 1. Alpha Network (Filtragem)
+É a primeira etapa. Os fatos passam por filtros simples.
+* **Exemplo:** `idade > 18`.
+* **Nodes:** `TypeNode` -> `AlphaNode`.
+* **Complexidade:** O(1) devido ao cache de nós.
 
-1.  **Declaração (Fact Input):** O dado entra no sistema validado pelo Pydantic.
-2.  **Type Node (Indexação):** O sistema utiliza um Hashmap para direcionar o fato imediatamente para o seu tipo. Fatos irrelevantes não consomem CPU.
-3.  **Alpha Network (Filtragem):** O fato passa por uma rede de nós de teste.
-    * *Node Sharing:* Se 50 regras testam `idade > 18`, o sistema realiza o teste matemático apenas uma vez.
-4.  **Agenda (Conflict Resolution):** As regras ativadas não rodam imediatamente. Elas são colocadas em uma fila de prioridade (Heap) baseada na `salience`.
-5.  **Execution:** O motor consome a Agenda da maior prioridade para a menor.
+## 2. Beta Network (Memória e Junção)
+É onde a mágica acontece. Os dados aprovados na Alpha são armazenados em **Memórias Beta**.
+* **Objetivo:** Relacionar fatos diferentes (Ex: "Se A aconteceu E B aconteceu").
+* **Tokens:** Um objeto especial chamado `Token` viaja por essa rede carregando o histórico. Se uma regra precisa de 3 fatos, o Token vai acumulando: `[Fato1]` -> `[Fato1, Fato2]` -> `[Fato1, Fato2, Fato3]`.
 
-## Complexidade Assintótica
+## 3. Hash Joins (A Otimização da v2.0)
+Em sistemas ingênuos, juntar Pacientes e Exames exige comparar todos com todos (Produto Cartesiano - O(N²)).
 
-* **Busca Linear (Legado):** O(N) por fato, onde N é o número de regras.
-* **Ikin-Expert (Rete):** Tende a O(1) ou O(log N) para a maioria dos cenários de correspondência de padrões (Pattern Matching).
+O Ikin-Expert implementa **HashJoinNodes**.
+1.  Quando você usa `id=MATCH.pid`, o sistema identifica a chave de junção.
+2.  Ele cria uma Tabela Hash (Dicionário) na memória do nó.
+3.  Quando um Exame chega, o sistema não varre a lista de pacientes. Ele calcula o Hash do ID e vai direto ao endereço de memória do Paciente correto.
+4.  **Resultado:** Performance de **O(1)** (tempo constante), independente se você tem 10 ou 1 milhão de pacientes.
 
-Isso torna a biblioteca ideal para sistemas do SUS que podem vir a ter milhares de regras clínicas rodando simultaneamente.
+Isso torna a biblioteca viável para cenários de Big Data.
