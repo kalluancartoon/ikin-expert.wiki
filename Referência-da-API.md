@@ -1,4 +1,5 @@
-# Referência da API
+```markdown
+# Referência da API v2.0
 
 Documentação técnica das classes e métodos expostos pelo pacote `ikin_expert`.
 
@@ -15,70 +16,130 @@ Deve ser herdada para criar tipos de dados específicos.
 class Paciente(Fact):
     nome: str
     idade: int
-2. class KnowledgeEngine
-O motor de inferência principal. Gerencia a memória de trabalho (Fatos), a rede Rete e a execução de regras.
 
-Métodos Principais
-__init__(self)
-Inicializa a engine, constrói a rede Rete compilando os métodos decorados com @Rule e prepara a Agenda.
+```
 
-reset(self)
-Limpa todos os fatos da memória e esvazia a agenda de execução.
+---
 
-Retorno: None
+## 2. `class MATCH` (NOVO na v2.0)
 
-declare(self, fact: Fact)
-Insere um novo fato no sistema.
+Objeto especial utilizado para criar **Variáveis de Ligação (Bindings)** entre regras. É fundamental para realizar junções (Joins) entre fatos diferentes.
 
-Argumentos:
+**Uso:**
+Ao atribuir `MATCH.nome_da_variavel` a um campo no `Pattern`, o sistema entende que aquele valor deve ser capturado e comparado com outros padrões.
 
-fact: Uma instância de uma subclasse de Fact.
+```python
+# Exemplo: Captura o ID do paciente na variável 'pid'
+Pattern(Paciente, id=MATCH.pid)
 
-Comportamento: O fato é indexado pelo seu tipo e propagado através da Alpha Network. Se satisfizer todas as condições de uma regra, a regra é ativada e adicionada à Agenda.
+```
 
-run(self)
-Inicia o ciclo de execução.
+**Atributos Dinâmicos:**
 
-Comportamento: Enquanto houver regras na Agenda, retira a de maior prioridade (salience) e executa.
+* Você pode usar qualquer nome após o ponto: `MATCH.x`, `MATCH.id_cliente`, `MATCH.valor`.
+* O sistema cria índices Hash automáticos baseados nessas variáveis para garantir performance O(1).
 
-Critério de Parada: Quando a agenda estiver vazia ou atingir o limite de segurança de ciclos.
+---
 
-3. class Rule (Decorator)
-Decorador usado para marcar métodos de uma subclasse de KnowledgeEngine como regras de negócio.
+## 3. `class Pattern`
 
-Assinatura:
-
-Python
-@Rule(*patterns: Pattern, salience: int = 0)
-Argumentos:
-
-*patterns: Uma lista de objetos Pattern que definem as condições de ativação (LHS - Left Hand Side).
-
-salience (int, opcional): A prioridade da regra. Valor padrão é 0. Números maiores têm preferência na execução.
-
-4. class Pattern
 Define um padrão de busca para encontrar fatos na memória.
 
-Assinatura:
+**Assinatura:**
 
-Python
+```python
 Pattern(model_class: Type[Fact], **constraints)
-Argumentos:
 
-model_class: A classe do fato que está sendo buscado (ex: Paciente).
+```
 
-**constraints: Argumentos nomeados definindo as restrições de campo.
+* **Argumentos:**
+* `model_class`: A classe do fato que está sendo buscado (ex: `Paciente`).
+* `**constraints`: Argumentos nomeados definindo as restrições de campo.
 
-Operadores de Restrição Suportados:
 
-campo__eq: Igual a (padrão se nenhum sufixo for usado).
 
-campo__gt: Maior que (>).
+**Tipos de Restrições Suportados:**
 
-campo__gte: Maior ou igual a (>=).
+1. **Literais:** Valores exatos (ex: `status="Ativo"`).
+2. **Operadores de Comparação (Sufixos):**
+* `campo__gt`: Maior que (`>`).
+* `campo__gte`: Maior ou igual a (`>=`).
+* `campo__lt`: Menor que (`<`).
+* `campo__lte`: Menor ou igual a (`<=`).
+* `campo__neq`: Diferente de (`!=`).
 
-campo__lt: Menor que (<).
 
-campo__lte: Menor ou igual a (<=).
+3. **Bindings (MATCH):** Uso do objeto `MATCH` para igualdade entre fatos (ex: `id=MATCH.pid`).
 
-campo__neq: Diferente de (!=).
+---
+
+## 4. `class Rule` (Decorator)
+
+Decorador usado para marcar métodos de uma subclasse de `KnowledgeEngine` como regras de negócio.
+
+**Assinatura:**
+
+```python
+@Rule(*patterns: Pattern, salience: int = 0)
+
+```
+
+* **Argumentos:**
+* `*patterns`: Lista de objetos `Pattern` (LHS).
+* Se houver múltiplos padrões com variáveis `MATCH` compartilhadas, a engine compila automaticamente um **Hash Join**.
+* Se não houver variáveis compartilhadas, realiza um **Produto Cartesiano** (Beta Join simples).
+
+
+* `salience` (int, opcional): Prioridade de execução. Padrão 0. (Maior valor = Executa primeiro).
+
+
+
+---
+
+## 5. `class KnowledgeEngine`
+
+O motor de inferência principal. Gerencia a memória de trabalho (Fatos), a rede Rete (Alpha e Beta) e a execução.
+
+### Métodos Principais
+
+#### `__init__(self)`
+
+Inicializa a engine e compila a rede Rete. Nesta versão 2.0, constrói os nós de indexação (HashJoinNodes) baseados nas regras declaradas.
+
+#### `reset(self)`
+
+Limpa todos os fatos da memória, reinicia os índices Hash e esvazia a agenda.
+
+* **Retorno:** `None`
+
+#### `declare(self, fact: Fact)`
+
+Insere um novo fato no sistema.
+
+* **Comportamento:**
+1. O fato entra na **Alpha Network** para filtragem simples.
+2. Se aprovado, passa para a **Beta Network**, onde é armazenado e indexado (se houver Joins).
+3. Se completar uma regra, a ativação vai para a Agenda.
+
+
+
+#### `run(self)`
+
+Inicia o ciclo de execução.
+
+* **Comportamento:** Processa a Agenda respeitando a `salience`.
+
+---
+
+## 6. `class Token` (Avançado)
+
+Representa um caminho parcial de sucesso na rede Beta. Exposto na v2.0 para fins de debug e rastreabilidade.
+
+* **Atributos:**
+* `parent`: O token anterior na cadeia.
+* `fact`: O fato adicionado neste passo.
+
+
+* **Métodos:**
+* `to_list() -> List[Fact]`: Retorna a lista completa de fatos que compõem este token (ex: `[PacienteA, ExameB]`).
+
