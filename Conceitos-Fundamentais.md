@@ -9,41 +9,32 @@ Fatos são a "verdade" do sistema naquele momento. Eles representam os dados do 
 
 ```python
 class Paciente(Fact):
+    id: int
     nome: str
-    temperatura: float
-Imutabilidade: Uma vez declarado, um fato não muda. Se o paciente piorar, você retira o fato antigo e insere um novo. Isso garante a consistência do Algoritmo Rete.
 
 ## 2. Rule (Regras)
 
-Regras são a lógica de negócio. Elas seguem a estrutura: SE (condições) ENTÃO (ações).
+Lógica de negócio condicional.
+
+## 3. Pattern (Padrões)
+
+Define o que buscar. Suporta operadores como __gt, __lt, __neq.
+
+## 4. Variáveis de Ligação (MATCH) - NOVO na v2.0
+
+Para cruzar dados de dois fatos diferentes (fazer um JOIN), usamos o objeto MATCH. Ele funciona como uma variável que "captura" um valor no primeiro padrão e exige que ele seja igual no segundo.
+
+Exemplo:
+
+Quero achar um Exame que pertença ao Paciente.
+
+O Paciente.id deve ser igual ao Exame.paciente_id.
 
 Python
-@Rule(Pattern(Paciente, temperatura__gt=37.5))
-def diagnosticar_febre(self, p):
-    print(f"O paciente {p.nome} está com febre.")
+Pattern(Paciente, id=MATCH.pid)           # Captura o ID na variável 'pid'
+Pattern(Exame, paciente_id=MATCH.pid)     # Busca Exame onde paciente_id == pid
+O Ikin-Expert detecta o uso do MATCH e cria automaticamente um Índice Hash para essa regra, tornando a busca instantânea.
 
-## 3. Pattern (Padrões e Operadores)
+## 5. Salience (Prioridade)
 
-O Pattern define o que a regra está procurando. Utilizamos sufixos especiais (inspirados no Django) para comparações:
-
-campo__gt: Maior que (Greater Than)
-
-campo__gte: Maior ou igual (Greater Than or Equal)
-
-campo__lt: Menor que (Less Than)
-
-campo__lte: Menor ou igual (Less Than or Equal)
-
-campo__neq: Diferente de (Not Equal)
-
-campo="valor": Igualdade exata (Padrão)
-
-## 4. Salience (Saliência / Prioridade)
-
-Em sistemas críticos (como o SUS), algumas regras são mais importantes que outras. A Saliência define a ordem de execução.
-
-salience=100: Alta prioridade (Emergência).
-
-salience=0: Baixa prioridade (Rotina).
-
-O motor garante matematicamente que regras de maior saliência sejam disparadas primeiro.
+Define a ordem de execução. salience=100 roda antes de salience=0.
