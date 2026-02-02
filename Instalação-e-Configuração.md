@@ -29,9 +29,9 @@ source .venv/bin/activate
 pip install -e .
 
 ## Verificando a Instalação
-Para testar se tudo está correto, abra o terminal Python e digite:
+Para garantir que você está rodando a versão com Hash Joins:
 
 Python
 import ikin_expert
 print(ikin_expert.__version__)
-# Deve retornar '0.1.0'
+# Deve retornar '2.0.0'
