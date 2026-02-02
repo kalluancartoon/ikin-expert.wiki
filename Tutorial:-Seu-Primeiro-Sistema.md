@@ -1,53 +1,76 @@
 ```markdown
-# Tutorial: Monitoramento Renal Simplificado
+# Tutorial: Sistema de Detecção de Fraude (v2.0)
 
-Vamos construir um micro-sistema especialista para monitorar níveis de potássio em pacientes renais. Este exemplo demonstra o poder da sintaxe declarativa do Ikin-Expert.
+Neste tutorial, vamos explorar o poder da **Indexação (Hash Joins)** criando um motor de regras para um Banco Digital.
+
+O objetivo é cruzar o **Perfil do Cliente** (dado estático) com suas **Transações** (dado dinâmico) em tempo real para bloquear compras suspeitas.
 
 ## Passo 1: O Código
 
-Crie um arquivo chamado `monitor_renal.py`:
+Crie um arquivo chamado `sistema_bancario.py`. Observe como usamos o objeto `MATCH` para "ligar" a conta à transação.
 
 ```python
-from ikin_expert import KnowledgeEngine, Rule, Fact, Pattern
+from ikin_expert import KnowledgeEngine, Rule, Fact, Pattern, MATCH
 
-# 1. Definição do Modelo de Dados
-class ExameSangue(Fact):
-    paciente: str
-    potassio: float  # Nível de K+
+# 1. Definindo o Modelo de Dados
+class Conta(Fact):
+    id: int
+    titular: str
+    status: str  # "VIP", "Comum", "Bloqueada"
 
-# 2. Definição do Especialista
-class NefrologistaIA(KnowledgeEngine):
+class Transacao(Fact):
+    conta_id: int  # Chave que liga à Conta
+    valor: float
+    local: str
 
-    # Regra de Risco de Vida (Prioridade Máxima)
-    @Rule(Pattern(ExameSangue, potassio__gt=6.0), salience=100)
-    def hipercalemia_severa(self, e: ExameSangue):
-        print(f"🚨 [EMERGÊNCIA] {e.paciente}: Potássio {e.potassio} (Risco Cardíaco!)")
+# 2. A Lógica do Especialista (Banco IA)
+class AntiFraudeIA(KnowledgeEngine):
 
-    # Regra de Alerta (Prioridade Média)
-    @Rule(Pattern(ExameSangue, potassio__gt=5.0), salience=50)
-    def hipercalemia_leve(self, e: ExameSangue):
-        print(f"⚠️ [ALERTA] {e.paciente}: Potássio {e.potassio} (Monitorar)")
+    # REGRA 1 (JOIN): Proteção para Clientes VIP
+    # "Se a Conta é VIP e a transação for acima de R$ 5.000..."
+    @Rule(
+        Pattern(Conta, id=MATCH.cid, status="VIP"),
+        Pattern(Transacao, conta_id=MATCH.cid, valor__gt=5000.00),
+        salience=100  # Alta prioridade
+    )
+    def alerta_vip(self, c: Conta, t: Transacao):
+        print(f"🚨 [VIP] Transação suspeita de R$ {t.valor} na conta de {c.titular}!")
 
-    # Regra Normal (Prioridade Baixa)
-    @Rule(Pattern(ExameSangue, potassio__lte=5.0), salience=0)
-    def normal(self, e: ExameSangue):
-        print(f"✅ [OK] {e.paciente}: Níveis normais.")
+    # REGRA 2 (SIMPLES): Bloqueio Preventivo
+    # "Qualquer transação acima de R$ 10.000, independente do cliente"
+    @Rule(Pattern(Transacao, valor__gt=10000.00), salience=50)
+    def valor_exorbitante(self, t: Transacao):
+        print(f"⚠️ [MONITORAR] Valor muito alto detectado: R$ {t.valor}")
 
 # 3. Execução
-engine = NefrologistaIA()
+engine = AntiFraudeIA()
 engine.reset()
 
-print("--- Iniciando Análise ---")
-engine.declare(ExameSangue(paciente="Sr. João", potassio=6.5))
-engine.declare(ExameSangue(paciente="Dona Maria", potassio=4.2))
+print("--- Carregando Base de Clientes ---")
+# O sistema indexa estes dados na memória Beta
+engine.declare(Conta(id=1, titular="Carlos Silva", status="VIP"))
+engine.declare(Conta(id=2, titular="Ana Souza", status="Comum"))
+
+print("\n--- Processando Transações em Tempo Real ---")
+# Transação 1: Carlos (VIP) gastando muito -> Ativa Regra 1
+engine.declare(Transacao(conta_id=1, valor=7500.00, local="Internet"))
+
+# Transação 2: Ana (Comum) gastando pouco -> Nenhuma regra ativa
+engine.declare(Transacao(conta_id=2, valor=200.00, local="Mercado"))
+
+# Transação 3: Valor absurdo -> Ativa Regra 2
+engine.declare(Transacao(conta_id=2, valor=15000.00, local="Carro Novo"))
 
 engine.run()
 
-## Passo 2: O Resultado
+```
 
-Ao rodar, note que o sistema identifica a regra correta baseada no valor numérico:
+## Por que isso é poderoso?
 
-Plaintext
---- Iniciando Análise ---
-🚨 [EMERGÊNCIA] Sr. João: Potássio 6.5 (Risco Cardíaco!)
-✅ [OK] Dona Maria: Níveis normais.
+Neste exemplo, utilizamos a **Beta Network** com **Hash Joins**:
+
+1. **Indexação Automática:** Quando você declarou `Conta`, o sistema criou um índice pelo `id`.
+2. **Performance:** Quando a `Transação` entrou, o sistema **NÃO** comparou ela com todas as contas do banco. Ele foi direto na conta do Carlos (O(1)).
+3. **Segurança:** Regras de negócio complexas (VIP vs Comum) são aplicadas sem misturar os dados dos clientes.
+
+```
